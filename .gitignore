@@ -1,0 +1,23 @@
+# working notes (private) and things that are built or downloaded
+CLAUDE.md
+NOTLAR.md
+.claude/
+.scratch/
+.cache/
+__pycache__/
+build/
+dist/
+# the built window is committed, so running the app needs no Node
+!ui/dist/
+ui/node_modules/
+*.spec
+installers/
+# never commit drawings or their outputs
+*.dwg
+*.dxf
+*.pdf
+*.docx
+*.zip
+
+# browser test leftovers
+.playwright-mcp/
