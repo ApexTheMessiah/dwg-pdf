@@ -487,7 +487,10 @@ def analyse(doc):
     numbered = [c for _, s, c in texts if (m := PORT.fullmatch(s)) and port_label(m)[1]]
     covers = sorted({max(fs, key=area) for _, s, c in texts if "TOPLAM UÇ SAYISI" in s
                      if (fs := [f for f in frames if inside(f, c.x, c.y) and not any(inside(f, p.x, p.y) for p in numbered)])})
-    floors = [(name, frame) for name, frame in floors if frame not in covers]
+    # A page border with a stray "5. KAT" label in it, around other floors' frames, is no floor of its own
+    framed = [f for _, f in floors]
+    floors = [(name, frame) for name, frame in floors if frame not in covers
+              and not any(g != frame and inside(frame, g[0], g[2]) and inside(frame, g[1], g[3]) for g in framed)]
 
     labels = [(text_of(t), bbox.extents([t]).center) for t in msp.query("TEXT MTEXT") if on(t, OUTLET_LABEL_LAYER)]
     outlets = []  # (point, label)
@@ -892,6 +895,7 @@ def _selftest():
     msp.add_text("OKUL - 2. KAT", dxfattribs={"insert": (4550, 450), "height": 30})
     msp.add_text("TOPLAM UÇ SAYISI: 120", dxfattribs={"insert": (4550, 300), "height": 10})
     msp.add_blockref("priz", (4600, 100), dxfattribs={"layer": "data"})
+    msp.add_text("5. KAT", dxfattribs={"insert": (1700, 1050), "height": 30})  # a stray label on the sheet border
     floors, report, covers = analyse(doc)
     assert [n for n, _ in floors] == ["ZEMİN KAT", "1. KAT"] and covers == [(4500, 5000, 0, 500)], (floors, covers)
     assert [m for _, ms, _ in report for m, _ in ms] == ["DERSLİK"], report
