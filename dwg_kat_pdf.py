@@ -437,10 +437,17 @@ def load(path):
         raise RuntimeError(t("ODA File Converter, C:\\Program Files\\ODA altında bulunamadı. Kurun ya da .dxf dosyası verin.",
                              "ODA File Converter not found under C:\\Program Files\\ODA. Install it, or give a .dxf file."))
     ezdxf.options.set("odafc-addon", "win_exec_path", exe[-1])
-    return odafc.readfile(str(path))
+    import shutil, tempfile
+    with tempfile.TemporaryDirectory() as tmp:  # ODA fails on a file name with "ı" (yılmazım.dwg): give it a plain name
+        plain = Path(tmp) / f"drawing{path.suffix}"
+        shutil.copyfile(path, plain)
+        return odafc.readfile(str(plain))
 
 
 def segments(msp):
+    from ezdxf import bbox
+    aps = [(b.extmin.x, b.extmax.x, b.extmin.y, b.extmax.y) for e in msp.query("INSERT")
+           if e.dxf.name.lower() == AP_BLOCK and (b := bbox.extents([e])).has_data]
     walls = [e for e in msp.query("LINE LWPOLYLINE") if not on(e, *NOT_WALL_LAYERS)]
     walls += [v for d in msp.query("INSERT") if on(d, DOOR_LAYER) for v in d.virtual_entities() if v.dxftype() == "LINE"]
     segs = []
@@ -451,6 +458,9 @@ def segments(msp):
             pts = list(e.vertices_in_wcs())
             if e.closed:
                 pts.append(pts[0])
+        # the cable from an access point to its outlet starts in the AP symbol; it is no wall and must not split a room
+        if pts and pts[0] != pts[-1] and any(inside(b, p.x, p.y) for b in aps for p in (pts[0], pts[-1])):
+            continue
         segs += [(a.x, a.y, b.x, b.y) for a, b in zip(pts, pts[1:])]
     return segs
 
@@ -888,8 +898,11 @@ def _selftest():
         for rx, room in ((200, "DERSLİK"), (700, "Mescit")):
             msp.add_lwpolyline([(x + rx, 200), (x + rx + 400, 200), (x + rx + 400, 600), (x + rx, 600)], close=True)
             msp.add_text(room, dxfattribs={"insert": (x + rx + 200, 400), "height": 20, "layer": "Yazı"})
-        if x:  # the 1. KAT classroom has its outlet
+        if x:  # the 1. KAT classroom has its outlet, and an AP cable across the room (no wall) leads to it
             msp.add_blockref("priz", (x + 300, 300), dxfattribs={"layer": "DATA"})
+            doc.blocks.new(AP_BLOCK).add_circle((0, 0), 5)
+            msp.add_blockref(AP_BLOCK, (x + 350, 100), dxfattribs={"layer": "AP"})
+            msp.add_lwpolyline([(x + 350, 100), (x + 350, 550), (x + 210, 550)])
     # a cover sheet framed with a floor title and a legend outlet: a cover, not a third floor
     msp.add_lwpolyline([(4500, 0), (5000, 0), (5000, 500), (4500, 500)], close=True)
     msp.add_text("OKUL - 2. KAT", dxfattribs={"insert": (4550, 450), "height": 30})
