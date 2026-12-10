@@ -21,21 +21,19 @@ The window and the reports come in English or Turkish: the **EN | TR** switch at
 
 ## Installation
 
-The program is a Python script; there is no exe to run.
-
 1. **Install ODA File Converter** (free, once): <https://www.opendesign.com/guestfiles/oda_file_converter>
    The program reads DWG files through it. Install it in its default folder (`C:\Program Files\ODA\...`).
-2. **Install Python 3.13** (once): <https://www.python.org/downloads/>. In the installer tick **Add python.exe to PATH**.
-   On a company PC, use the company's software center or ask IT if Python is not allowed there.
-3. **Download the program:** on <https://github.com/ApexTheMessiah/dwg-pdf> press **Code → Download ZIP** (no GitHub account needed) and extract it to any folder.
-4. **Install its libraries** (once): in the extracted folder, right-click an empty spot → **Open in Terminal**, and type
+2. **Download the starter** `DWG.Kat.PDF.cmd` from the [latest release](https://github.com/ApexTheMessiah/dwg-pdf/releases/latest) (no GitHub account needed) and keep it anywhere, the desktop for example.
+3. **Double-click it.** That is all. The starter:
+   - installs Python 3.13 if it is missing (through winget, for your user only, no admin rights needed),
+   - downloads the program and its libraries (the first start takes a few minutes),
+   - opens the window. DWGs dropped on the starter open in the window.
 
-   ```
-   python -m pip install -r requirements.txt
-   ```
-5. **Start it:** double-click `dwg_kat_pdf_app.pyw`. For a desktop icon: right-click it → **Show more options → Send to → Desktop (create shortcut)**.
+   On every later start it checks for a new version and updates itself; without internet it starts the version it has.
 
-The window is drawn by Edge WebView2, which comes with Windows 11. The first start can take a few seconds.
+If Windows asks whether to run a downloaded file, choose **Run**. If the company blocks Python or winget, the starter says so: ask IT to install Python 3.13, then double-click the starter again.
+
+The program lives in `%LOCALAPPDATA%\DWG Kat PDF` (delete that folder to remove it). The window is drawn by Edge WebView2, which comes with Windows 11.
 
 ## Using it
 
@@ -97,8 +95,6 @@ The layer and block names are constants at the top of `dwg_kat_pdf.py`; change t
 
 ## Common problems
 
-- **"python" is not recognized** in the terminal: Python was installed without **Add python.exe to PATH**. Run the installer again, choose **Modify**, and tick it.
-- **Double-clicking the .pyw does nothing**: run `python -m pip install -r requirements.txt` in its folder (step 4).
 - **"ODA File Converter not found"**: the program from step 1 is not installed, or it is in another folder.
 - **Port report… says "no outlet labels can be read in this PDF"**: the PDF you picked is one this program made (its text is drawn as lines). Pick the DWG instead.
 - **"these drawings have the same name"**: outputs are named after the drawing's file name, so two drawings with the same name (say `plan.dwg` in two subfolders) would overwrite each other. Keep one, or rename one.
@@ -107,7 +103,11 @@ The layer and block names are constants at the top of `dwg_kat_pdf.py`; change t
 
 ## Updating
 
-Download the ZIP again (step 3), extract it over the old folder, and run step 4 again (it is quick when nothing changed). Your outputs in `Downloads\DWG Kat PDF\` are not touched.
+Automatic: the starter updates the program each time it starts.
+
+## Installing by hand
+
+Without the starter: install Python 3.13, download the source ZIP (**Code → Download ZIP**), extract it, and in that folder run `python -m pip install -r requirements.txt`; then double-click `dwg_kat_pdf_app.pyw`.
 
 ## Development
 
