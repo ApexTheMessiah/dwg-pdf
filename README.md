@@ -4,7 +4,6 @@
 
 **Floor-by-floor PDFs, a missing-outlet list and port reports from building data-cabling drawings.**
 
-[![Latest release](https://img.shields.io/github/v/release/ApexTheMessiah/dwg-pdf?label=release)](https://github.com/ApexTheMessiah/dwg-pdf/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB)
 
@@ -22,13 +21,19 @@ The window and the reports come in English or Turkish: the **EN | TR** switch at
 
 ## Installation
 
+The program is a Python script; there is no exe to run.
+
 1. **Install ODA File Converter** (free, once): <https://www.opendesign.com/guestfiles/oda_file_converter>
    The program reads DWG files through it. Install it in its default folder (`C:\Program Files\ODA\...`).
-2. **Download the program:** get `DWG.Kat.PDF.exe` from the [latest release](https://github.com/ApexTheMessiah/dwg-pdf/releases/latest).
-3. Double-click it. There is nothing to install; keep it in any folder.
+2. **Install Python 3.13** (once): <https://www.python.org/downloads/>. In the installer tick **Add python.exe to PATH**.
+   On a company PC, use the company's software center or ask IT if Python is not allowed there.
+3. **Download the program:** on <https://github.com/ApexTheMessiah/dwg-pdf> press **Code → Download ZIP** (no GitHub account needed) and extract it to any folder.
+4. **Install its libraries** (once): in the extracted folder, right-click an empty spot → **Open in Terminal**, and type
 
-On first start Windows may say "Windows protected your PC" (the program is not signed).
-Choose **More info → Run anyway**. On a managed company PC your IT department may have to allow it.
+   ```
+   python -m pip install -r requirements.txt
+   ```
+5. **Start it:** double-click `dwg_kat_pdf_app.pyw`. For a desktop icon: right-click it → **Show more options → Send to → Desktop (create shortcut)**.
 
 The window is drawn by Edge WebView2, which comes with Windows 11. The first start can take a few seconds.
 
@@ -92,6 +97,8 @@ The layer and block names are constants at the top of `dwg_kat_pdf.py`; change t
 
 ## Common problems
 
+- **"python" is not recognized** in the terminal: Python was installed without **Add python.exe to PATH**. Run the installer again, choose **Modify**, and tick it.
+- **Double-clicking the .pyw does nothing**: run `python -m pip install -r requirements.txt` in its folder (step 4).
 - **"ODA File Converter not found"**: the program from step 1 is not installed, or it is in another folder.
 - **Port report… says "no outlet labels can be read in this PDF"**: the PDF you picked is one this program made (its text is drawn as lines). Pick the DWG instead.
 - **"these drawings have the same name"**: outputs are named after the drawing's file name, so two drawings with the same name (say `plan.dwg` in two subfolders) would overwrite each other. Keep one, or rename one.
@@ -100,17 +107,11 @@ The layer and block names are constants at the top of `dwg_kat_pdf.py`; change t
 
 ## Updating
 
-When a new version comes out, download the new `DWG.Kat.PDF.exe` from the [latest release](https://github.com/ApexTheMessiah/dwg-pdf/releases/latest) and replace the old one.
+Download the ZIP again (step 3), extract it over the old folder, and run step 4 again (it is quick when nothing changed). Your outputs in `Downloads\DWG Kat PDF\` are not touched.
 
-## Running from source (optional)
+## Development
 
-With Python 3.13 and ODA File Converter installed:
-
-```
-pip install -r requirements.txt
-pythonw dwg_kat_pdf_app.pyw
-python dwg_kat_pdf.py --test
-```
+`python dwg_kat_pdf.py --test` runs the self-test.
 
 The window is the web page in `ui/dist`, shown by pywebview through Edge WebView2. It is committed already built, so running the app needs no Node.
 
